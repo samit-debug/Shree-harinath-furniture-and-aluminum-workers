@@ -1,0 +1,382 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Shree Harinath Aluminium and Furniture Workers: custom furniture, aluminium doors, windows, partitions, kitchen, shop and office work.">
+    <title>Shree Harinath Aluminium and Furniture Workers</title>
+    <link rel="stylesheet" href="{% static 'website/css/style.css' %}">
+    <script src="{% static 'website/js/main.js' %}" defer></script>
+</head>
+<body>
+    <!-- Header: brand, menu links, and owner dashboard entry. -->
+    <header class="site-header">
+        <a class="brand" href="/">
+            <span class="brand-mark">SH</span>
+            <span>
+                <h1>Shree Harinath</h1>
+                <p>Aluminium and Furniture Workers</p>
+            </span>
+        </a>
+
+        <button class="menu-toggle" type="button" aria-controls="site-nav" aria-expanded="false">
+            <span></span>
+            <span></span>
+            <span></span>
+        </button>
+
+        <nav class="site-nav" id="site-nav">
+            <a href="/">Home</a>
+            <a href="#services">Services</a>
+            <a href="#products">Products</a>
+            <a href="#showcase">Showcase</a>
+            <a href="#estimate">Estimate</a>
+            <a href="#process">Process</a>
+            <a href="#contact">Contact</a>
+            {% if user.is_authenticated %}
+            <a class="nav-login" href="{% url 'website:owner_dashboard' %}">Owner</a>
+            {% else %}
+            <a class="nav-login" href="{% url 'website:login' %}">Login</a>
+            {% endif %}
+        </nav>
+    </header>
+
+    <main>
+        <!-- Hero: first screen with generated furniture/aluminium background image. -->
+        <section class="hero">
+            <div class="hero-content">
+                <p class="eyebrow">Custom work for home, shop, office, and showroom</p>
+                <h2>Strong Furniture and Clean Aluminium Finishing</h2>
+                <p>
+                    We make beds, sofas, tables, wardrobes, cabinets, aluminium windows,
+                    doors, glass partitions, kitchen fittings, and complete custom projects.
+                </p>
+
+                <div class="hero-buttons">
+                    <a href="{% url 'website:product_list' %}" class="btn primary-btn">View Products</a>
+                    <a href="#contact" class="btn secondary-btn">Call / Enquire</a>
+                </div>
+
+                <div class="hero-stats">
+                    <span><strong>Furniture</strong> Home and shop items</span>
+                    <span><strong>Aluminium</strong> Doors, windows, partitions</span>
+                    <span><strong>Custom</strong> Measurement based work</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Services: cards come from database if owner adds them, otherwise default content shows. -->
+        <section id="services" class="section-block">
+            <div class="section-heading">
+                <p class="eyebrow">Services</p>
+                <h2>Complete Work Under One Roof</h2>
+                <p>Measurement, material guidance, making, fitting, finishing, and repair support.</p>
+            </div>
+
+            <div class="services-grid">
+                {% for service in services %}
+                <article class="service-card">
+                    <span class="card-icon">{{ service.icon|default:"SH" }}</span>
+                    <h3>{{ service.title }}</h3>
+                    <p>{{ service.description }}</p>
+                </article>
+                {% endfor %}
+            </div>
+        </section>
+
+        <!-- Products: broad catalog so customers can see furniture and aluminium coverage. -->
+        <section id="products" class="section-block products-section">
+            <div class="section-heading">
+                <p class="eyebrow">Catalog</p>
+                <h2>Furniture and Aluminium Items</h2>
+                <p>Common items are listed here. More custom work can be added from owner admin.</p>
+            </div>
+
+            <div class="catalog-grid">
+                {% for category in categories %}
+                <article class="catalog-card">
+                    <h3>{{ category.name }}</h3>
+                    <p>{{ category.description }}</p>
+                    <div class="product-list">
+                        {% for product in category.products %}
+                        {% if product.id %}
+                        <a href="{% url 'website:product_detail' product.id %}">{{ product.name }}</a>
+                        {% else %}
+                        <span>{{ product }}</span>
+                        {% endif %}
+                        {% endfor %}
+                    </div>
+                    {% if category.slug %}
+                    <a class="card-link" href="{% url 'website:product_list' %}?category={{ category.slug }}">View {{ category.name }}</a>
+                    {% else %}
+                    <a class="card-link" href="{% url 'website:product_list' %}">View Products</a>
+                    {% endif %}
+                </article>
+                {% endfor %}
+            </div>
+        </section>
+
+        <!-- Showcase: filterable examples help customers quickly understand what we make. -->
+        <section id="showcase" class="section-block showcase-section">
+            <div class="section-heading">
+                <p class="eyebrow">Showcase</p>
+                <h2>Popular Work Types</h2>
+                <p>Use filters to see furniture, aluminium, and custom project examples.</p>
+            </div>
+
+            <div class="filter-bar" aria-label="Work filters">
+                <button class="filter-btn active" type="button" data-filter="all">All</button>
+                <button class="filter-btn" type="button" data-filter="furniture">Furniture</button>
+                <button class="filter-btn" type="button" data-filter="aluminium">Aluminium</button>
+                <button class="filter-btn" type="button" data-filter="custom">Custom</button>
+            </div>
+
+            <div class="work-grid">
+                <article class="work-card" data-category="furniture">
+                    <span>Furniture</span>
+                    <h3>Bedroom Furniture</h3>
+                    <p>Bed, wardrobe, dressing table, storage, side table, and matching room setup.</p>
+                    <a href="{% url 'website:product_list' %}?category=furniture-items">View furniture</a>
+                </article>
+                <article class="work-card" data-category="furniture">
+                    <span>Furniture</span>
+                    <h3>Shop Counter</h3>
+                    <p>Strong counters, shelves, drawers, display units, and customer billing table.</p>
+                    <a href="{% url 'website:product_list' %}?category=furniture-items">View furniture</a>
+                </article>
+                <article class="work-card" data-category="aluminium">
+                    <span>Aluminium</span>
+                    <h3>Sliding Windows</h3>
+                    <p>Aluminium section frame, glass fitting, lock, channel, and smooth movement.</p>
+                    <a href="{% url 'website:product_list' %}?category=aluminium-work">View aluminium</a>
+                </article>
+                <article class="work-card" data-category="aluminium">
+                    <span>Aluminium</span>
+                    <h3>Doors and Partitions</h3>
+                    <p>Bathroom door, balcony door, office cabin, shop front, and glass partition.</p>
+                    <a href="{% url 'website:product_list' %}?category=aluminium-work">View aluminium</a>
+                </article>
+                <article class="work-card" data-category="custom">
+                    <span>Custom</span>
+                    <h3>Kitchen and Storage</h3>
+                    <p>Kitchen cabinets, shelves, shutter fitting, drawer space, and corner storage.</p>
+                    <a href="{% url 'website:product_list' %}?category=custom-projects">View custom</a>
+                </article>
+                <article class="work-card" data-category="custom">
+                    <span>Custom</span>
+                    <h3>Repair and Upgrade</h3>
+                    <p>Polish, hinge, handle, lock, channel, frame alignment, and old fitting repair.</p>
+                    <a href="{% url 'website:product_list' %}?category=custom-projects">View custom</a>
+                </article>
+            </div>
+        </section>
+
+        <!-- Quality section: trust points for real customers. -->
+        <section class="quality-section">
+            <div class="quality-copy">
+                <p class="eyebrow">Quality</p>
+                <h2>Built for Daily Use and Long Life</h2>
+                <p>Good work is not only design. Size, material, hardware, fitting, and finishing matter equally.</p>
+            </div>
+
+            <div class="quality-grid">
+                <article>
+                    <h3>Site Measurement</h3>
+                    <p>Work starts after checking size, wall space, fitting area, and customer requirement.</p>
+                </article>
+                <article>
+                    <h3>Material Guidance</h3>
+                    <p>We explain wood, board, aluminium section, glass, hardware, and finishing options.</p>
+                </article>
+                <article>
+                    <h3>Clean Fitting</h3>
+                    <p>Doors, windows, furniture, and partitions are fitted with practical usability in mind.</p>
+                </article>
+                <article>
+                    <h3>Repair Support</h3>
+                    <p>Repair, replacement, alignment, polish, hardware, and maintenance help is available.</p>
+                </article>
+            </div>
+        </section>
+
+        <!-- Estimate calculator: front-end JavaScript practice plus helpful customer feature. -->
+        <section id="estimate" class="estimate-section">
+            <div class="estimate-copy">
+                <p class="eyebrow">Quick Estimate</p>
+                <h2>Get a Rough Work Idea</h2>
+                <p>This is not final pricing. Final rate depends on size, site condition, material, hardware, and finishing.</p>
+            </div>
+
+            <div class="estimate-card">
+                <label>
+                    Work Type
+                    <select id="estimate-type" class="form-control">
+                        <option value="650">Furniture work</option>
+                        <option value="850">Aluminium window/door</option>
+                        <option value="1100">Glass partition</option>
+                        <option value="1200">Kitchen/custom project</option>
+                    </select>
+                </label>
+
+                <label>
+                    Approx Area / Quantity
+                    <input id="estimate-size" class="form-control" type="number" value="10" min="1">
+                </label>
+
+                <label>
+                    Finish Level
+                    <select id="estimate-finish" class="form-control">
+                        <option value="1">Standard</option>
+                        <option value="1.25">Premium</option>
+                        <option value="1.45">Heavy duty</option>
+                    </select>
+                </label>
+
+                <div class="estimate-result">
+                    <span>Approx range</span>
+                    <strong id="estimate-output">Rs. 6,500 - Rs. 7,800</strong>
+                </div>
+
+                <a class="btn primary-btn" href="#contact">Send Estimate Requirement</a>
+            </div>
+        </section>
+
+        <!-- Process: how customer inquiry becomes finished work. -->
+        <section id="process" class="section-block">
+            <div class="section-heading">
+                <p class="eyebrow">Process</p>
+                <h2>How Work Moves Forward</h2>
+                <p>A clear process keeps cost, size, material, and delivery understandable.</p>
+            </div>
+
+            <div class="process-steps">
+                <article>
+                    <span>01</span>
+                    <h3>Call or Enquiry</h3>
+                    <p>Customer shares requirement, location, and rough work idea.</p>
+                </article>
+                <article>
+                    <span>02</span>
+                    <h3>Measurement</h3>
+                    <p>Site size and fitting area are checked before final estimate.</p>
+                </article>
+                <article>
+                    <span>03</span>
+                    <h3>Making</h3>
+                    <p>Furniture/aluminium work is prepared as per material and design.</p>
+                </article>
+                <article>
+                    <span>04</span>
+                    <h3>Fitting</h3>
+                    <p>Final installation and finishing are completed at the site.</p>
+                </article>
+            </div>
+        </section>
+
+        <!-- Reviews and FAQ make the page feel complete and answer common questions. -->
+        <section class="section-block proof-section">
+            <div class="section-heading">
+                <p class="eyebrow">Trust</p>
+                <h2>Clear Work, Clear Communication</h2>
+                <p>Customers usually care about finish, strength, timing, and future repair support.</p>
+            </div>
+
+            <div class="testimonial-grid">
+                <article>
+                    <p>"Measurement aur fitting clear tha. Window frame ka finish clean mila."</p>
+                    <strong>Aluminium Window Work</strong>
+                </article>
+                <article>
+                    <p>"Shop counter aur storage practical bana, space ka use achha hua."</p>
+                    <strong>Furniture Work</strong>
+                </article>
+                <article>
+                    <p>"Repair ke saath hardware bhi explain kiya, isliye decision easy hua."</p>
+                    <strong>Repair Support</strong>
+                </article>
+            </div>
+
+            <div class="faq-list">
+                <details>
+                    <summary>Final price kaise decide hota hai?</summary>
+                    <p>Final price size, material, section quality, glass/board type, hardware, finishing, and site fitting condition par depend karta hai.</p>
+                </details>
+                <details>
+                    <summary>Site measurement zaroori hai?</summary>
+                    <p>Haan. Furniture aur aluminium fitting me exact size bahut important hota hai, warna gap, movement, ya fitting problem aa sakti hai.</p>
+                </details>
+                <details>
+                    <summary>Repair work bhi hota hai?</summary>
+                    <p>Haan. Door/window alignment, handle, lock, channel, hinge, polish, and fitting repair support available hai.</p>
+                </details>
+            </div>
+        </section>
+
+        <!-- Contact: phone numbers plus database-backed inquiry form. -->
+        <section id="contact" class="contact-section">
+            <div class="contact-info">
+                <p class="eyebrow">Contact</p>
+                <h2>Call for Furniture and Aluminium Work</h2>
+                <p>Use phone numbers directly or send your requirement from this form.</p>
+
+                <div class="contact-list">
+                    {% for contact in contacts %}
+                    <a href="tel:{{ contact.phone }}" class="contact-card">
+                        <strong>{{ contact.name }}</strong>
+                        <span>{{ contact.role }}</span>
+                        <b>{{ contact.phone }}</b>
+                    </a>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <form class="contact-form" method="post">
+                {% csrf_token %}
+
+                {% if messages %}
+                <div class="messages">
+                    {% for message in messages %}
+                    <p class="{{ message.tags }}">{{ message }}</p>
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                <label>
+                    Name
+                    {{ contact_form.name }}
+                </label>
+
+                <label>
+                    Phone
+                    {{ contact_form.phone }}
+                </label>
+
+                <label>
+                    Work Needed
+                    {{ contact_form.service_needed }}
+                </label>
+
+                <label>
+                    Message
+                    {{ contact_form.message }}
+                </label>
+
+                <button class="btn primary-btn" type="submit">Send Enquiry</button>
+            </form>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <p>Shree Harinath Aluminium and Furniture Workers</p>
+        <p>Furniture, aluminium doors, windows, partitions, kitchen, shop, office, and repair work.</p>
+    </footer>
+
+    <div class="quick-actions" aria-label="Quick contact actions">
+        <a href="tel:9794491007">Call Rajesh</a>
+        <a href="https://wa.me/919794491007">WhatsApp</a>
+        <a href="#contact">Enquiry</a>
+    </div>
+</body>
+</html>

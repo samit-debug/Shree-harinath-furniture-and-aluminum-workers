@@ -1,0 +1,101 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ product.name }} - Shree Harinath</title>
+    <link rel="stylesheet" href="{% static 'website/css/style.css' %}">
+    <script src="{% static 'website/js/main.js' %}" defer></script>
+</head>
+<body>
+    <header class="site-header">
+        <a class="brand" href="/">
+            <span class="brand-mark">SH</span>
+            <span>
+                <h1>Shree Harinath</h1>
+                <p>{{ product.category.name }}</p>
+            </span>
+        </a>
+
+        <button class="menu-toggle" type="button" aria-controls="site-nav" aria-expanded="false">
+            <span></span>
+            <span></span>
+            <span></span>
+        </button>
+
+        <nav class="site-nav" id="site-nav">
+            <a href="/">Home</a>
+            <a href="{% url 'website:product_list' %}">Products</a>
+            <a href="/#contact">Contact</a>
+            {% if user.is_authenticated %}
+            <a class="nav-login" href="{% url 'website:owner_dashboard' %}">Owner</a>
+            {% else %}
+            <a class="nav-login" href="{% url 'website:login' %}">Login</a>
+            {% endif %}
+        </nav>
+    </header>
+
+    <main>
+        <section class="product-detail-hero">
+            <div>
+                <p class="eyebrow">{{ product.category.name }}</p>
+                <h2>{{ product.name }}</h2>
+                <p>{{ product.description }}</p>
+
+                <div class="hero-buttons">
+                    <a class="btn primary-btn" href="/?work={{ product.name|urlencode }}#contact">Enquire for {{ product.name }}</a>
+                    <a class="btn secondary-btn" href="{% url 'website:product_list' %}?category={{ product.category.slug }}">More {{ product.category.name }}</a>
+                </div>
+            </div>
+
+            <div class="detail-spec-card">
+                <h3>Work Details</h3>
+                <dl>
+                    <div>
+                        <dt>Category</dt>
+                        <dd>{{ product.category.name }}</dd>
+                    </div>
+                    <div>
+                        <dt>Material</dt>
+                        <dd>{{ product.material|default:"As per requirement" }}</dd>
+                    </div>
+                    <div>
+                        <dt>Use Area</dt>
+                        <dd>{{ product.use_area|default:"Home, shop, office, custom site" }}</dd>
+                    </div>
+                    <div>
+                        <dt>Status</dt>
+                        <dd>{% if product.is_featured %}Featured{% else %}Available{% endif %}</dd>
+                    </div>
+                </dl>
+            </div>
+        </section>
+
+        <section class="section-block">
+            <div class="section-heading">
+                <p class="eyebrow">Related</p>
+                <h2>Related Products</h2>
+                <p>Same category ke aur products yahan dikhte hain.</p>
+            </div>
+
+            <div class="product-card-grid">
+                {% for item in related_products %}
+                <article class="product-card">
+                    <span>{{ item.category.name }}</span>
+                    <h3>{{ item.name }}</h3>
+                    <p>{{ item.description }}</p>
+                    <a class="btn primary-btn" href="{% url 'website:product_detail' item.id %}">View Details</a>
+                </article>
+                {% empty %}
+                <article class="product-card">
+                    <h3>No related product yet</h3>
+                    <p>Admin panel me aur products add karoge to yahan automatically dikhne lagenge.</p>
+                </article>
+                {% endfor %}
+            </div>
+        </section>
+    </main>
+</body>
+</html>

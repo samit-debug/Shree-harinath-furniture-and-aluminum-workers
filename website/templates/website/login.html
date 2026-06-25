@@ -1,0 +1,70 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Owner Login - Shree Harinath</title>
+    <link rel="stylesheet" href="{% static 'website/css/style.css' %}">
+</head>
+<body class="simple-page">
+    <header class="site-header">
+        <a class="brand" href="/">
+            <span class="brand-mark">SH</span>
+            <span>
+                <h1>Shree Harinath</h1>
+                <p>Owner Login</p>
+            </span>
+        </a>
+
+        <nav class="site-nav">
+            <a href="/">Home</a>
+            <a href="/admin/">Admin</a>
+        </nav>
+    </header>
+
+    <main>
+        <section class="auth-panel">
+            <p class="eyebrow">Secure Access</p>
+            <h2>Owner Login</h2>
+            <p>
+                Yahi login page hai. Pehle superuser banao, phir username/password se login karke
+                owner dashboard aur admin panel se website manage karo.
+            </p>
+
+            <div class="login-help">
+                <strong>Superuser command</strong>
+                <code>python manage.py createsuperuser</code>
+            </div>
+
+            {% if form.errors %}
+            <div class="messages">
+                <p class="error">Username ya password sahi nahi hai.</p>
+            </div>
+            {% endif %}
+
+            <form class="auth-form" method="post">
+                {% csrf_token %}
+
+                <label>
+                    Username
+                    {{ form.username }}
+                </label>
+
+                <label>
+                    Password
+                    {{ form.password }}
+                </label>
+
+                <button class="btn primary-btn" type="submit">Login</button>
+            </form>
+
+            <div class="dashboard-actions">
+                <a class="btn secondary-btn" href="/">Back to Website</a>
+                <a class="btn secondary-btn" href="/admin/">Open Django Admin</a>
+            </div>
+        </section>
+    </main>
+</body>
+</html>

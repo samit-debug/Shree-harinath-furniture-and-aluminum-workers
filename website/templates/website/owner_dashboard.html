@@ -1,0 +1,107 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Owner Dashboard - Shree Harinath</title>
+    <link rel="stylesheet" href="{% static 'website/css/style.css' %}">
+</head>
+<body class="simple-page">
+    <header class="site-header">
+        <a class="brand" href="/">
+            <span class="brand-mark">SH</span>
+            <span>
+                <h1>Shree Harinath</h1>
+                <p>Owner Dashboard</p>
+            </span>
+        </a>
+
+        <nav class="site-nav">
+            <a href="/">Website</a>
+            <a href="/admin/">Admin Panel</a>
+            <form method="post" action="{% url 'website:logout' %}">
+                {% csrf_token %}
+                <button class="btn secondary-btn" type="submit">Logout</button>
+            </form>
+        </nav>
+    </header>
+
+    <main>
+        <section class="dashboard-panel">
+            <p class="eyebrow">Management</p>
+            <h2>Owner Control Center</h2>
+            <p>Yahan quick summary hai. Full add/edit/delete control Django admin panel me rahega.</p>
+
+            <div class="dashboard-grid">
+                <article class="dashboard-card">
+                    <span>Total Leads</span>
+                    <strong>{{ lead_count }}</strong>
+                </article>
+                <article class="dashboard-card">
+                    <span>Unread Leads</span>
+                    <strong>{{ unread_leads }}</strong>
+                </article>
+                <article class="dashboard-card">
+                    <span>Services</span>
+                    <strong>{{ service_count }}</strong>
+                </article>
+                <article class="dashboard-card">
+                    <span>Products</span>
+                    <strong>{{ product_count }}</strong>
+                </article>
+            </div>
+
+            <div class="dashboard-actions">
+                <a class="btn primary-btn" href="/admin/">Open Admin Panel</a>
+                <a class="btn secondary-btn" href="/">View Website</a>
+                <a class="btn secondary-btn" href="{% url 'website:product_list' %}">View Products</a>
+            </div>
+
+            <div class="management-grid">
+                <a href="/admin/website/product/add/">
+                    <strong>Add Product</strong>
+                    <span>Bed, sofa, window, door, partition, kitchen item add karo.</span>
+                </a>
+                <a href="/admin/website/product/">
+                    <strong>Manage Products</strong>
+                    <span>Product edit, active/inactive, featured, category change.</span>
+                </a>
+                <a href="/admin/website/productcategory/">
+                    <strong>Manage Categories</strong>
+                    <span>Furniture, aluminium, custom project groups control karo.</span>
+                </a>
+                <a href="/admin/website/service/">
+                    <strong>Manage Services</strong>
+                    <span>Service cards add/edit/delete karo.</span>
+                </a>
+                <a href="/admin/website/teamcontact/">
+                    <strong>Manage Contacts</strong>
+                    <span>Rajesh/Vikas/Rakesh numbers ya new contacts update karo.</span>
+                </a>
+                <a href="/admin/website/contactlead/">
+                    <strong>View Enquiries</strong>
+                    <span>Customer contact form leads read/unread mark karo.</span>
+                </a>
+            </div>
+
+            <h3>Latest Enquiries</h3>
+            <div class="lead-list">
+                {% for lead in latest_leads %}
+                <article class="lead-card">
+                    <strong>{{ lead.name }} - {{ lead.phone }}</strong>
+                    <p>{{ lead.service_needed|default:"No service selected" }}</p>
+                    <p>{{ lead.message|default:"No message" }}</p>
+                </article>
+                {% empty %}
+                <article class="lead-card">
+                    <strong>No enquiry yet</strong>
+                    <p>Website contact form se lead aayegi to yahan dikhegi.</p>
+                </article>
+                {% endfor %}
+            </div>
+        </section>
+    </main>
+</body>
+</html>
