@@ -235,11 +235,11 @@ USE_TZ = True
 STATIC_URL = 'static/'
 
 # Login/logout settings:
-# Agar koi owner-only page open kare aur login na ho, Django user ko yahan bhejega.
-LOGIN_URL = 'website:login'
+# Normal customer ke liye default login page.
+LOGIN_URL = 'website:customer_login'
 
-# Login ke baad owner dashboard open hoga.
-LOGIN_REDIRECT_URL = 'website:owner_dashboard'
+# Customer login ke baad website home page open hoga.
+LOGIN_REDIRECT_URL = 'website:home'
 
-# Logout ke baad home page open hoga.
-LOGOUT_REDIRECT_URL = 'website:home'
+# Logout ke baad customer login page open hoga.
+LOGOUT_REDIRECT_URL = 'website:customer_login'

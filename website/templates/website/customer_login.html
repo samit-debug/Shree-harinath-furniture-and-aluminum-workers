@@ -1,0 +1,59 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Login - Shree Harinath</title>
+    <link rel="stylesheet" href="{% static 'website/css/style.css' %}">
+</head>
+<body class="simple-page auth-page">
+    <main>
+        <section class="auth-panel">
+            <a class="auth-brand" href="{% url 'website:customer_login' %}">
+                <span class="brand-mark">SH</span>
+                <strong>Shree Harinath</strong>
+            </a>
+
+            <p class="eyebrow">Customer Access</p>
+            <h2>Login to View Website</h2>
+            <p>Website ka full content dekhne ke liye customer email aur password se login zaroori hai.</p>
+
+            {% if messages %}
+            <div class="messages">
+                {% for message in messages %}
+                <p class="{{ message.tags }}">{{ message }}</p>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <form class="auth-form" method="post">
+                {% csrf_token %}
+                <input type="hidden" name="next" value="{{ next }}">
+
+                <label>
+                    Email
+                    {{ form.email }}
+                </label>
+
+                <label>
+                    Password
+                    {{ form.password }}
+                </label>
+
+                <button class="btn primary-btn" type="submit">Login</button>
+            </form>
+
+            <div class="auth-switch">
+                <span>New customer?</span>
+                <a href="{% url 'website:customer_register' %}{% if next %}?next={{ next|urlencode }}{% endif %}">Create account</a>
+            </div>
+
+            <div class="dashboard-actions">
+                <a class="btn secondary-btn" href="{% url 'website:owner_login' %}">Owner Login</a>
+            </div>
+        </section>
+    </main>
+</body>
+</html>

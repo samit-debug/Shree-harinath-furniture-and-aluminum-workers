@@ -166,6 +166,18 @@ a {
     line-height: 1.7;
 }
 
+.welcome-line {
+    width: fit-content;
+    margin-bottom: 16px !important;
+    padding: 8px 12px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 8px;
+    color: #ffffff !important;
+    background: rgba(255, 255, 255, 0.12);
+    font-size: 14px !important;
+    font-weight: 800;
+}
+
 .hero-buttons,
 .dashboard-actions {
     display: flex;
@@ -782,6 +794,14 @@ textarea.form-control {
     background: #f3f6f5;
 }
 
+.auth-page {
+    background:
+        linear-gradient(135deg, rgba(17, 24, 39, 0.9), rgba(15, 118, 110, 0.78)),
+        url("../images/hero-workshop.png");
+    background-position: center;
+    background-size: cover;
+}
+
 .auth-panel,
 .dashboard-panel {
     padding: 40px;
@@ -794,6 +814,36 @@ textarea.form-control {
 .auth-panel {
     max-width: 460px;
     margin-top: 80px;
+}
+
+.auth-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 26px;
+    color: var(--ink);
+    text-decoration: none;
+}
+
+.auth-switch {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 18px;
+    color: var(--muted);
+}
+
+.auth-switch a {
+    color: var(--teal);
+    font-weight: 900;
+    text-decoration: none;
+}
+
+.errorlist {
+    margin: 0;
+    padding-left: 18px;
+    color: #991b1b;
+    font-weight: 700;
 }
 
 .auth-panel h2,

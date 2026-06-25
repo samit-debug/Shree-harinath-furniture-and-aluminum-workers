@@ -1,9 +1,12 @@
 from django.contrib import messages
-from django.contrib.auth.decorators import login_required
+from django.contrib.auth import authenticate, login, logout
+from django.contrib.auth.decorators import login_required, user_passes_test
+from django.contrib.auth.forms import AuthenticationForm
+from django.contrib.auth.models import User
 from django.db.models import Prefetch
 from django.shortcuts import get_object_or_404, redirect, render
 
-from .forms import ContactLeadForm
+from .forms import ContactLeadForm, CustomerEmailLoginForm, CustomerRegisterForm
 from .models import ContactLead, Product, ProductCategory, Service, TeamContact
 
 
@@ -141,6 +144,114 @@ def _get_contacts():
     return contacts or DEFAULT_CONTACTS
 
 
+def _is_owner(user):
+    return user.is_authenticated and user.is_staff
+
+
+def customer_login(request):
+    """Customer email/password login. Login ke bina website pages open nahi honge."""
+
+    if request.user.is_authenticated:
+        return redirect(request.GET.get("next") or "website:home")
+
+    if request.method == "POST":
+        form = CustomerEmailLoginForm(request.POST)
+        if form.is_valid():
+            email = form.cleaned_data["email"].strip().lower()
+            password = form.cleaned_data["password"]
+            user = User.objects.filter(username=email).first() or User.objects.filter(email=email).first()
+
+            if user:
+                authenticated_user = authenticate(
+                    request,
+                    username=user.username,
+                    password=password,
+                )
+                if authenticated_user:
+                    login(request, authenticated_user)
+                    return redirect(request.POST.get("next") or "website:home")
+
+            messages.error(request, "Email ya password sahi nahi hai.")
+    else:
+        form = CustomerEmailLoginForm()
+
+    return render(
+        request,
+        "website/customer_login.html",
+        {"form": form, "next": request.GET.get("next", "")},
+    )
+
+
+def customer_register(request):
+    """Customer signup. Email ko username ke roop me use karte hain."""
+
+    if request.user.is_authenticated:
+        return redirect("website:home")
+
+    if request.method == "POST":
+        form = CustomerRegisterForm(request.POST)
+        if form.is_valid():
+            email = form.cleaned_data["email"]
+            user = User.objects.create_user(
+                username=email,
+                email=email,
+                password=form.cleaned_data["password"],
+                first_name=form.cleaned_data["full_name"],
+            )
+            login(request, user)
+            messages.success(request, "Account created. Welcome to the website.")
+            return redirect(request.POST.get("next") or "website:home")
+    else:
+        form = CustomerRegisterForm()
+
+    return render(
+        request,
+        "website/customer_register.html",
+        {"form": form, "next": request.GET.get("next", "")},
+    )
+
+
+def customer_logout(request):
+    """Customer logout."""
+
+    logout(request)
+    return redirect("website:customer_login")
+
+
+def owner_login(request):
+    """Owner/admin login. Sirf staff/superuser owner dashboard me ja sakte hain."""
+
+    if request.user.is_authenticated and request.user.is_staff:
+        return redirect("website:owner_dashboard")
+
+    if request.method == "POST":
+        form = AuthenticationForm(request, data=request.POST)
+        if form.is_valid():
+            user = form.get_user()
+            if user.is_staff:
+                login(request, user)
+                return redirect(request.POST.get("next") or "website:owner_dashboard")
+            messages.error(request, "Ye account owner/admin account nahi hai.")
+        else:
+            messages.error(request, "Username ya password sahi nahi hai.")
+    else:
+        form = AuthenticationForm()
+
+    return render(
+        request,
+        "website/login.html",
+        {"form": form, "next": request.GET.get("next", "")},
+    )
+
+
+def owner_logout(request):
+    """Owner logout."""
+
+    logout(request)
+    return redirect("website:owner_login")
+
+
+@login_required(login_url="website:customer_login")
 def home(request):
     """Home page: website content dikhata hai aur contact form save karta hai."""
 
@@ -163,6 +274,7 @@ def home(request):
     return render(request, "website/home.html", context)
 
 
+@login_required(login_url="website:customer_login")
 def product_list(request):
     """Product listing page: owner ke database products ko category ke hisaab se dikhata hai."""
 
@@ -181,6 +293,7 @@ def product_list(request):
     return render(request, "website/product_list.html", context)
 
 
+@login_required(login_url="website:customer_login")
 def product_detail(request, product_id):
     """Single product detail page: product info, category, material, use area, and enquiry action."""
 
@@ -202,7 +315,7 @@ def product_detail(request, product_id):
     return render(request, "website/product_detail.html", context)
 
 
-@login_required
+@user_passes_test(_is_owner, login_url="website:owner_login")
 def owner_dashboard(request):
     """Owner ke liye simple dashboard. Detailed editing Django admin me hoti hai."""
 

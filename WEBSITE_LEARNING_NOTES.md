@@ -1018,3 +1018,151 @@ Meaning:
 - Product category filter works.
 - Product detail page works.
 - Owner dashboard is protected correctly.
+
+## 29. Customer Login Gate
+
+Latest requirement:
+
+```text
+Customer jab tak real email/password se login nahi karega, website open nahi honi chahiye.
+Owner ke liye alag admin control hona chahiye.
+```
+
+Iske liye authentication split kiya:
+
+Customer URLs:
+
+```text
+/login/
+/register/
+/logout/
+```
+
+Owner URLs:
+
+```text
+/owner-login/
+/owner/
+/owner-logout/
+/admin/
+```
+
+Important behavior:
+
+```text
+/                         -> login ke bina /login/?next=/ par redirect
+/products/                 -> login ke bina /login/?next=/products/ par redirect
+/products/<id>/            -> login ke bina /login/?next=/products/<id>/ par redirect
+/owner/                    -> owner login ke bina /owner-login/?next=/owner/ par redirect
+```
+
+Files changed:
+
+```text
+website/forms.py
+website/views.py
+website/urls.py
+website/templates/website/customer_login.html
+website/templates/website/customer_register.html
+website/templates/website/login.html
+website/templates/website/home.html
+website/templates/website/product_list.html
+website/templates/website/product_detail.html
+website/templates/website/owner_dashboard.html
+website/static/website/css/style.css
+```
+
+Customer register form:
+
+- full name
+- email
+- password
+
+Customer login form:
+
+- email
+- password
+
+Important point:
+
+- Customer ka email hi Django `username` ke roop me save hota hai.
+- Isliye login email/password se hota hai.
+
+Topic:
+
+- Django User model
+- create_user()
+- authenticate()
+- login()
+- logout()
+- @login_required
+
+## 30. Owner/Admin Account
+
+Local owner/admin account banaya gaya:
+
+```text
+Username: owner
+Password: Owner@12345
+```
+
+Owner login:
+
+```text
+http://127.0.0.1:8000/owner-login/
+```
+
+Owner dashboard:
+
+```text
+http://127.0.0.1:8000/owner/
+```
+
+Django admin:
+
+```text
+http://127.0.0.1:8000/admin/
+```
+
+Security note:
+
+- Ye password local learning project ke liye hai.
+- Real live website me password strong aur private rakhna chahiye.
+- `db.sqlite3` GitHub par push nahi hua kyunki `.gitignore` me ignore hai.
+
+## 31. Auth Verification
+
+Latest verification:
+
+```text
+python manage.py check
+```
+
+Result:
+
+```text
+System check identified no issues
+```
+
+Route checks:
+
+```text
+/                  anonymous -> 302 /login/?next=/
+/login/            -> 200
+/register/         -> 200
+customer register  -> 302 /
+/                  after customer register -> 200
+/products/         after customer login -> 200
+/logout/           -> customer logout
+/                  after logout -> 302 /login/?next=/
+/owner/            anonymous -> 302 /owner-login/?next=/owner/
+/owner-login/      owner credentials -> 302 /owner/
+/owner/            after owner login -> 200
+```
+
+Meaning:
+
+- Website customer login ke bina open nahi hoti.
+- Customer register/login ke baad website open hoti hai.
+- Owner dashboard customer se alag protected hai.
+- Owner/admin account se owner dashboard open hota hai.

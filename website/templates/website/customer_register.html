@@ -1,0 +1,55 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Register - Shree Harinath</title>
+    <link rel="stylesheet" href="{% static 'website/css/style.css' %}">
+</head>
+<body class="simple-page auth-page">
+    <main>
+        <section class="auth-panel">
+            <a class="auth-brand" href="{% url 'website:customer_login' %}">
+                <span class="brand-mark">SH</span>
+                <strong>Shree Harinath</strong>
+            </a>
+
+            <p class="eyebrow">Customer Account</p>
+            <h2>Create Account</h2>
+            <p>Apna real email aur password set karo. Login ke baad website open hogi.</p>
+
+            <form class="auth-form" method="post">
+                {% csrf_token %}
+                <input type="hidden" name="next" value="{{ next }}">
+
+                <label>
+                    Full Name
+                    {{ form.full_name }}
+                    {{ form.full_name.errors }}
+                </label>
+
+                <label>
+                    Email
+                    {{ form.email }}
+                    {{ form.email.errors }}
+                </label>
+
+                <label>
+                    Password
+                    {{ form.password }}
+                    {{ form.password.errors }}
+                </label>
+
+                <button class="btn primary-btn" type="submit">Create Account</button>
+            </form>
+
+            <div class="auth-switch">
+                <span>Already registered?</span>
+                <a href="{% url 'website:customer_login' %}{% if next %}?next={{ next|urlencode }}{% endif %}">Login here</a>
+            </div>
+        </section>
+    </main>
+</body>
+</html>

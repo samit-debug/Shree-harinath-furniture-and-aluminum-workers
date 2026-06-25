@@ -35,10 +35,11 @@
             <a href="#estimate">Estimate</a>
             <a href="#process">Process</a>
             <a href="#contact">Contact</a>
-            {% if user.is_authenticated %}
+            <a href="{% url 'website:customer_logout' %}">Logout</a>
+            {% if user.is_staff %}
             <a class="nav-login" href="{% url 'website:owner_dashboard' %}">Owner</a>
             {% else %}
-            <a class="nav-login" href="{% url 'website:login' %}">Login</a>
+            <a class="nav-login" href="{% url 'website:owner_login' %}">Owner Login</a>
             {% endif %}
         </nav>
     </header>
@@ -49,6 +50,7 @@
             <div class="hero-content">
                 <p class="eyebrow">Custom work for home, shop, office, and showroom</p>
                 <h2>Strong Furniture and Clean Aluminium Finishing</h2>
+                <p class="welcome-line">Welcome {{ user.first_name|default:user.email|default:user.username }}</p>
                 <p>
                     We make beds, sofas, tables, wardrobes, cabinets, aluminium windows,
                     doors, glass partitions, kitchen fittings, and complete custom projects.

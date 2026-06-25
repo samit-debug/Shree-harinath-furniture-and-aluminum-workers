@@ -5,21 +5,21 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Owner Login - Shree Harinath</title>
+    <title>Owner Admin Login - Shree Harinath</title>
     <link rel="stylesheet" href="{% static 'website/css/style.css' %}">
 </head>
-<body class="simple-page">
+<body class="simple-page auth-page">
     <header class="site-header">
-        <a class="brand" href="/">
+        <a class="brand" href="{% url 'website:customer_login' %}">
             <span class="brand-mark">SH</span>
             <span>
                 <h1>Shree Harinath</h1>
-                <p>Owner Login</p>
+                <p>Owner Admin Login</p>
             </span>
         </a>
 
         <nav class="site-nav">
-            <a href="/">Home</a>
+            <a href="{% url 'website:customer_login' %}">Customer Login</a>
             <a href="/admin/">Admin</a>
         </nav>
     </header>
@@ -27,10 +27,10 @@
     <main>
         <section class="auth-panel">
             <p class="eyebrow">Secure Access</p>
-            <h2>Owner Login</h2>
+            <h2>Owner/Admin Login</h2>
             <p>
-                Yahi login page hai. Pehle superuser banao, phir username/password se login karke
-                owner dashboard aur admin panel se website manage karo.
+                Ye login sirf owner/admin ke liye hai. Customer login alag hai.
+                Owner dashboard aur Django admin se website data manage hoga.
             </p>
 
             <div class="login-help">
@@ -44,8 +44,17 @@
             </div>
             {% endif %}
 
+            {% if messages %}
+            <div class="messages">
+                {% for message in messages %}
+                <p class="{{ message.tags }}">{{ message }}</p>
+                {% endfor %}
+            </div>
+            {% endif %}
+
             <form class="auth-form" method="post">
                 {% csrf_token %}
+                <input type="hidden" name="next" value="{{ next }}">
 
                 <label>
                     Username
@@ -61,7 +70,7 @@
             </form>
 
             <div class="dashboard-actions">
-                <a class="btn secondary-btn" href="/">Back to Website</a>
+                <a class="btn secondary-btn" href="{% url 'website:customer_login' %}">Customer Login</a>
                 <a class="btn secondary-btn" href="/admin/">Open Django Admin</a>
             </div>
         </section>
